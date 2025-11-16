@@ -1,15 +1,12 @@
 package ru.yandex.practicum.catsgram.service;
 
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import ru.yandex.practicum.catsgram.exception.ConditionsNotMetException;
 import ru.yandex.practicum.catsgram.exception.DuplicatedDataException;
 import ru.yandex.practicum.catsgram.exception.ValidationException;
 import ru.yandex.practicum.catsgram.model.User;
 
 import java.time.Instant;
-import java.time.LocalDate;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -112,9 +109,7 @@ public class UserService {
         return ++currentMaxId;
     }
 
-    public Optional<User> findUserById(Long userId){
+    public Optional<User> findUserById(Long userId) {
         return Optional.ofNullable(users.get(userId));
     }
-
-
 }

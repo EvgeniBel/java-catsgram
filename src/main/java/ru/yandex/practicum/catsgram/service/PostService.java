@@ -7,9 +7,8 @@ import ru.yandex.practicum.catsgram.exception.ValidationException;
 import ru.yandex.practicum.catsgram.model.Post;
 
 import java.time.Instant;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class PostService {
@@ -21,8 +20,26 @@ public class PostService {
         this.userService = userService;
     }
 
-    public Collection<Post> findAll() {
-        return posts.values();
+    public Collection<Post> findAll(int from, int size, String sort) {
+        if (from < 0) {
+            throw new ValidationException("Параметр 'from' не может быть отрицательным");
+        }
+        if (size <= 0) {
+            throw new ValidationException("Параметр 'size' должен быть больше нуля");
+        }
+        SortOrder sortOrder = SortOrder.from(sort);
+        if (sortOrder == null) {
+            throw new ValidationException("Параметр 'sort' должен быть 'asc' или 'desc'");
+        }
+        Comparator<Post> comparator = sortOrder == SortOrder.ASCENDING
+                ? Comparator.comparing(Post::getPostDate)
+                : Comparator.comparing(Post::getPostDate).reversed();
+
+        return posts.values().stream()
+                .sorted(comparator)
+                .skip(from)
+                .limit(size)
+                .collect(Collectors.toList());
     }
 
     public Post create(Post post) {
@@ -63,5 +80,30 @@ public class PostService {
                 .max()
                 .orElse(0);
         return ++currentMaxId;
+    }
+
+    public Optional<Post> findById(Long postId) {
+        if (postId == null) {
+            throw new ValidationException(String.format("Пост с ID - %d не найден", postId));
+        }
+        return Optional.ofNullable(posts.get(postId));
+    }
+
+    public enum SortOrder {
+        ASCENDING, DESCENDING;
+
+        // Преобразует строку в элемент перечисления
+        public static SortOrder from(String order) {
+            switch (order.toLowerCase()) {
+                case "ascending":
+                case "asc":
+                    return ASCENDING;
+                case "descending":
+                case "desc":
+                    return DESCENDING;
+                default:
+                    return null;
+            }
+        }
     }
 }
