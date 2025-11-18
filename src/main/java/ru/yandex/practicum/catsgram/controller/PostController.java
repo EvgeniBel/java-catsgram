@@ -1,6 +1,7 @@
 package ru.yandex.practicum.catsgram.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import ru.yandex.practicum.catsgram.model.Post;
 import ru.yandex.practicum.catsgram.service.PostService;
@@ -19,9 +20,9 @@ public class PostController {
     }
 
     @GetMapping
-    public Collection<Post> findAll(@RequestParam (defaultValue = "0") int from,
-                                    @RequestParam (defaultValue = "10")int size,
-                                    @RequestParam (defaultValue = "desc") String sort) {
+    public Collection<Post> findAll(@RequestParam(defaultValue = "0") int from,
+                                    @RequestParam(defaultValue = "10") int size,
+                                    @RequestParam(defaultValue = "desc") String sort) {
         return postService.findAll(from, size, sort);
     }
 
@@ -31,6 +32,7 @@ public class PostController {
     }
 
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     Post create(@RequestBody Post post) {
         return postService.create(post);
     }
@@ -39,6 +41,4 @@ public class PostController {
     Post update(@RequestBody Post post) {
         return postService.update(post);
     }
-
-
 }
