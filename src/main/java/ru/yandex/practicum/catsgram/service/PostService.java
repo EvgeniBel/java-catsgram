@@ -3,6 +3,7 @@ package ru.yandex.practicum.catsgram.service;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import ru.yandex.practicum.catsgram.exception.ConditionsNotMetException;
+import ru.yandex.practicum.catsgram.exception.ParameterNotValidException;
 import ru.yandex.practicum.catsgram.exception.ValidationException;
 import ru.yandex.practicum.catsgram.model.Post;
 
@@ -21,18 +22,23 @@ public class PostService {
     }
 
     public Collection<Post> findAll(int from, int size, String sort) {
+
+        if (sort==null || sort.isBlank()){
+            throw new ParameterNotValidException("sort","Получено" + sort +".Параметр sort должен существовать" );
+        }
         if (from < 0) {
-            throw new ValidationException("Параметр 'from' не может быть отрицательным");
+            throw new ParameterNotValidException("from","Параметр 'from' не может быть отрицательным");
         }
         if (size <= 0) {
-            throw new ValidationException("Параметр 'size' должен быть больше нуля");
+            throw new ParameterNotValidException("size","Параметр 'size' должен быть больше нуля");
         }
         SortOrder sortOrder = SortOrder.from(sort);
         if (sortOrder == null) {
-            throw new ValidationException("Параметр 'sort' должен быть 'asc' или 'desc'");
+            throw new ParameterNotValidException("sort","Параметр 'sort' должен быть 'asc' или 'desc'");
         }
         Comparator<Post> comparator = sortOrder == SortOrder.ASCENDING
                 ? Comparator.comparing(Post::getPostDate)
+
                 : Comparator.comparing(Post::getPostDate).reversed();
 
         return posts.values().stream()
